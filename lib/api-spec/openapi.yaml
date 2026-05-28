@@ -3,20 +3,34 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: GameZone - Dama & Ludo multiplayer platform with live betting
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: matches
+    description: Match management
+  - name: players
+    description: Player management
+  - name: bets
+    description: Betting management
+  - name: ranking
+    description: Ranking & leaderboard
+  - name: reports
+    description: Reports & complaints
+  - name: stats
+    description: Platform statistics & analytics
+  - name: withdrawals
+    description: Withdrawal requests
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +38,398 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /matches:
+    get:
+      operationId: listMatches
+      tags: [matches]
+      summary: List matches
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [live, finished, pending]
+        - in: query
+          name: game
+          schema:
+            type: string
+            enum: [dama, ludo]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of matches
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Match"
+
+  /matches/{id}:
+    get:
+      operationId: getMatch
+      tags: [matches]
+      summary: Get a match by ID
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Match detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /matches/{id}/resolve:
+    post:
+      operationId: resolveMatch
+      tags: [matches]
+      summary: Mark a match as finished and declare winner
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MatchResolve"
+      responses:
+        "200":
+          description: Match resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Match"
+
+  /players:
+    get:
+      operationId: listPlayers
+      tags: [players]
+      summary: List players
+      parameters:
+        - in: query
+          name: online
+          schema:
+            type: boolean
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of players
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Player"
+
+  /players/{id}:
+    get:
+      operationId: getPlayer
+      tags: [players]
+      summary: Get player profile
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Player profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /players/{id}/suspend:
+    post:
+      operationId: suspendPlayer
+      tags: [players]
+      summary: Suspend a player account
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/PlayerSuspend"
+      responses:
+        "200":
+          description: Player suspended
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Player"
+
+  /bets:
+    get:
+      operationId: listBets
+      tags: [bets]
+      summary: List bets
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [active, settled, cancelled]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: List of bets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Bet"
+
+  /bets/{id}/cancel:
+    post:
+      operationId: cancelBet
+      tags: [bets]
+      summary: Cancel a bet
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Bet cancelled
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Bet"
+
+  /ranking:
+    get:
+      operationId: getRanking
+      tags: [ranking]
+      summary: Get player ranking / leaderboard
+      parameters:
+        - in: query
+          name: game
+          schema:
+            type: string
+            enum: [dama, ludo, all]
+        - in: query
+          name: limit
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Ranked player list
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RankEntry"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List player reports / complaints
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, reviewed, dismissed]
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+  /reports/{id}/resolve:
+    post:
+      operationId: resolveReport
+      tags: [reports]
+      summary: Resolve or dismiss a report
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportResolve"
+      responses:
+        "200":
+          description: Report resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /withdrawals:
+    get:
+      operationId: listWithdrawals
+      tags: [withdrawals]
+      summary: List withdrawal requests
+      parameters:
+        - in: query
+          name: status
+          schema:
+            type: string
+            enum: [pending, approved, rejected]
+      responses:
+        "200":
+          description: List of withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Withdrawal"
+
+  /withdrawals/{id}/approve:
+    post:
+      operationId: approveWithdrawal
+      tags: [withdrawals]
+      summary: Approve a withdrawal request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Withdrawal approved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  /withdrawals/{id}/reject:
+    post:
+      operationId: rejectWithdrawal
+      tags: [withdrawals]
+      summary: Reject a withdrawal request
+      parameters:
+        - in: path
+          name: id
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WithdrawalReject"
+      responses:
+        "200":
+          description: Withdrawal rejected
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  /stats/dashboard:
+    get:
+      operationId: getDashboardStats
+      tags: [stats]
+      summary: Get dashboard summary statistics
+      responses:
+        "200":
+          description: Dashboard stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
+  /stats/matches-over-time:
+    get:
+      operationId: getMatchesOverTime
+      tags: [stats]
+      summary: Matches played over time (last 7 days)
+      responses:
+        "200":
+          description: Time series data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeSeriesPoint"
+
+  /stats/bets-over-time:
+    get:
+      operationId: getBetsOverTime
+      tags: [stats]
+      summary: Bet volume over time (last 7 days)
+      responses:
+        "200":
+          description: Time series data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TimeSeriesPoint"
+
+  /stats/game-breakdown:
+    get:
+      operationId: getGameBreakdown
+      tags: [stats]
+      summary: Match and bet counts grouped by game type
+      responses:
+        "200":
+          description: Game breakdown
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/GameBreakdown"
+
+  /stats/antifraud:
+    get:
+      operationId: getAntiFraudAlerts
+      tags: [stats]
+      summary: Anti-fraud alerts and suspicious activity
+      responses:
+        "200":
+          description: Anti-fraud stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AntiFraudStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +440,258 @@ components:
       required:
         - status
 
+    Match:
+      type: object
+      required: [id, game, status, player1Name, player2Name, betAmount, createdAt]
+      properties:
+        id:
+          type: integer
+        game:
+          type: string
+          enum: [dama, ludo]
+        status:
+          type: string
+          enum: [live, finished, pending]
+        player1Name:
+          type: string
+        player2Name:
+          type: string
+        betAmount:
+          type: number
+        winnerId:
+          type: ["integer", "null"]
+        winnerName:
+          type: ["string", "null"]
+        durationSeconds:
+          type: ["integer", "null"]
+        createdAt:
+          type: string
+
+    MatchResolve:
+      type: object
+      required: [winnerId]
+      properties:
+        winnerId:
+          type: integer
+
+    Player:
+      type: object
+      required: [id, username, status, balance, wins, losses, createdAt]
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [online, offline, in_game, suspended]
+        balance:
+          type: number
+        wins:
+          type: integer
+        losses:
+          type: integer
+        totalBets:
+          type: number
+        createdAt:
+          type: string
+
+    PlayerSuspend:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+
+    Bet:
+      type: object
+      required: [id, matchId, playerName, game, amount, status, createdAt]
+      properties:
+        id:
+          type: integer
+        matchId:
+          type: integer
+        playerName:
+          type: string
+        game:
+          type: string
+          enum: [dama, ludo]
+        amount:
+          type: number
+        status:
+          type: string
+          enum: [active, settled, cancelled]
+        payout:
+          type: ["number", "null"]
+        createdAt:
+          type: string
+
+    RankEntry:
+      type: object
+      required: [rank, playerId, username, wins, losses, winRate, totalEarnings, game]
+      properties:
+        rank:
+          type: integer
+        playerId:
+          type: integer
+        username:
+          type: string
+        avatarUrl:
+          type: ["string", "null"]
+        wins:
+          type: integer
+        losses:
+          type: integer
+        winRate:
+          type: number
+        totalEarnings:
+          type: number
+        game:
+          type: string
+
+    Report:
+      type: object
+      required: [id, reporterName, accusedName, reason, status, matchId, createdAt]
+      properties:
+        id:
+          type: integer
+        reporterName:
+          type: string
+        accusedName:
+          type: string
+        reason:
+          type: string
+        description:
+          type: ["string", "null"]
+        status:
+          type: string
+          enum: [pending, reviewed, dismissed]
+        matchId:
+          type: integer
+        createdAt:
+          type: string
+
+    ReportResolve:
+      type: object
+      required: [action]
+      properties:
+        action:
+          type: string
+          enum: [reviewed, dismissed]
+        notes:
+          type: string
+
+    Withdrawal:
+      type: object
+      required: [id, playerName, amount, method, status, createdAt]
+      properties:
+        id:
+          type: integer
+        playerName:
+          type: string
+        amount:
+          type: number
+        method:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected]
+        rejectionReason:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+
+    WithdrawalReject:
+      type: object
+      required: [reason]
+      properties:
+        reason:
+          type: string
+
+    DashboardStats:
+      type: object
+      required: [liveMatches, onlinePlayers, activeBets, pendingWithdrawals, totalBetVolume, pendingReports, totalMatches24h, totalMatchesDama, totalMatchesLudo]
+      properties:
+        liveMatches:
+          type: integer
+        onlinePlayers:
+          type: integer
+        activeBets:
+          type: integer
+        pendingWithdrawals:
+          type: integer
+        totalBetVolume:
+          type: number
+        pendingReports:
+          type: integer
+        totalMatches24h:
+          type: integer
+        totalMatchesDama:
+          type: integer
+        totalMatchesLudo:
+          type: integer
+
+    TimeSeriesPoint:
+      type: object
+      required: [date, dama, ludo]
+      properties:
+        date:
+          type: string
+        dama:
+          type: number
+        ludo:
+          type: number
+
+    GameBreakdown:
+      type: object
+      required: [damaMatches, ludoMatches, damaBetVolume, ludoBetVolume, damaActivePlayers, ludoActivePlayers]
+      properties:
+        damaMatches:
+          type: integer
+        ludoMatches:
+          type: integer
+        damaBetVolume:
+          type: number
+        ludoBetVolume:
+          type: number
+        damaActivePlayers:
+          type: integer
+        ludoActivePlayers:
+          type: integer
+
+    AntiFraudStats:
+      type: object
+      required: [flaggedAccounts, suspiciousBets, unusualPatterns, resolvedToday, alerts]
+      properties:
+        flaggedAccounts:
+          type: integer
+        suspiciousBets:
+          type: integer
+        unusualPatterns:
+          type: integer
+        resolvedToday:
+          type: integer
+        alerts:
+          type: array
+          items:
+            $ref: "#/components/schemas/FraudAlert"
+
+    FraudAlert:
+      type: object
+      required: [id, type, description, severity, playerName, createdAt]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [low, medium, high]
+        playerName:
+          type: string
+        createdAt:
+          type: string
