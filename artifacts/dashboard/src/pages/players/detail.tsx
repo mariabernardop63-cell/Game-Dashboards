@@ -72,7 +72,7 @@ export default function PlayerDetail() {
                 { label: "Vitórias", value: player.wins, icon: Trophy, color: "bg-green-100 text-green-600" },
                 { label: "Derrotas", value: player.losses, icon: TrendingUp, color: "bg-red-100 text-red-500" },
                 { label: "Taxa de Vitória", value: `${winRate}%`, icon: TrendingUp, color: "bg-indigo-100 text-indigo-600" },
-                { label: "Total Apostado", value: `R$ ${player.totalBets.toFixed(2)}`, icon: Coins, color: "bg-purple-100 text-purple-600" },
+                { label: "Total Apostado", value: `R$ ${(player.totalBets ?? 0).toFixed(2)}`, icon: Coins, color: "bg-purple-100 text-purple-600" },
               ].map((stat) => (
                 <div key={stat.label} className="bg-gray-50 rounded-xl p-4">
                   <div className={`w-8 h-8 rounded-lg flex items-center justify-center mb-2 ${stat.color}`}>
