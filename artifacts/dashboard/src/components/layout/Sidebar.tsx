@@ -9,7 +9,6 @@ import {
   Landmark,
   ShieldCheck,
   Settings,
-  Zap,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -26,28 +25,33 @@ const navItems = [
 
 function Tooltip({ label }: { label: string }) {
   return (
-    <div className="pointer-events-none absolute left-[calc(100%+12px)] top-1/2 -translate-y-1/2
-                    px-3 py-2 rounded-xl text-[12px] font-semibold whitespace-nowrap
-                    opacity-0 -translate-x-3
-                    group-hover:opacity-100 group-hover:translate-x-0
-                    transition-all duration-200 z-[200]"
+    <div
+      className="pointer-events-none absolute left-[calc(100%+14px)] top-1/2 -translate-y-1/2
+                 px-3 py-1.5 rounded-xl text-[12px] font-semibold whitespace-nowrap
+                 opacity-0 -translate-x-2
+                 group-hover:opacity-100 group-hover:translate-x-0
+                 transition-all duration-200 z-[999]"
       style={{
-        background: "rgba(15,12,34,.94)",
-        border: "1px solid rgba(108,92,231,.28)",
+        background: "rgba(15,12,32,.93)",
         color: "#ede9fe",
-        backdropFilter: "blur(16px)",
-        boxShadow: "0 8px 32px rgba(0,0,0,.32), 0 0 0 0.5px rgba(108,92,231,.18), 0 0 20px rgba(108,92,231,.12)",
-      }}>
+        boxShadow: "0 4px 20px rgba(0,0,0,.25), 0 0 0 1px rgba(108,92,231,.2)",
+      }}
+    >
       {label}
-      {/* Arrow */}
-      <span className="absolute top-1/2 right-full -translate-y-1/2"
+      <span
         style={{
-          borderTop: "5px solid transparent",
-          borderBottom: "5px solid transparent",
-          borderRight: "5px solid rgba(15,12,34,.94)",
+          position: "absolute",
+          top: "50%",
+          right: "100%",
+          transform: "translateY(-50%)",
+          borderTop: "4px solid transparent",
+          borderBottom: "4px solid transparent",
+          borderRight: "5px solid rgba(15,12,32,.93)",
           display: "block",
-          width: 0, height: 0,
-        }} />
+          width: 0,
+          height: 0,
+        }}
+      />
     </div>
   );
 }
@@ -56,42 +60,63 @@ export default function Sidebar() {
   const [location] = useLocation();
 
   return (
+    /*
+     * IMPORTANT: gz-sidebar has NO `position` CSS property.
+     * Positioning is done via inline style below.
+     * This prevents gz-sidebar overriding position-related layout.
+     */
     <aside
-      className="gz-sidebar w-[72px] h-screen fixed top-0 left-0 flex flex-col items-center py-5 z-50"
+      className="gz-sidebar flex flex-col items-center z-50"
+      style={{
+        position: "fixed",
+        top: 12,
+        left: 12,
+        bottom: 12,
+        width: 66,
+        borderRadius: 28,
+        padding: "18px 0 14px",
+      }}
     >
       {/* ── Logo ── */}
-      <div className="relative mb-8 flex-shrink-0 z-10">
+      <div className="relative mb-1 flex-shrink-0 z-10">
         <div
-          className="w-10 h-10 rounded-[14px] flex items-center justify-center relative overflow-hidden"
           style={{
-            background: "rgba(255,255,255,.16)",
-            border: "1px solid rgba(255,255,255,.3)",
-            backdropFilter: "blur(10px)",
-            boxShadow:
-              "0 4px 20px rgba(0,0,0,.2), inset 0 1px 0 rgba(255,255,255,.3), inset 0 0 12px rgba(255,255,255,.08)",
+            width: 38,
+            height: 38,
+            borderRadius: 13,
+            background: "rgba(255,255,255,.18)",
+            border: "1px solid rgba(255,255,255,.28)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            boxShadow: "inset 0 1px 0 rgba(255,255,255,.25)",
           }}
         >
-          <Zap
-            className="relative z-10 text-white"
-            style={{ width: 18, height: 18, strokeWidth: 2.4, fill: "rgba(255,255,255,.18)" }}
-          />
-          <div
-            className="absolute inset-0 rounded-[14px]"
+          <span
             style={{
-              background:
-                "radial-gradient(circle at 38% 30%, rgba(255,255,255,.32) 0%, transparent 58%)",
+              fontFamily: "'Plus Jakarta Sans', sans-serif",
+              fontSize: 11,
+              fontWeight: 900,
+              color: "#fff",
+              letterSpacing: "-0.03em",
+              userSelect: "none",
             }}
-          />
+          >
+            GZ
+          </span>
         </div>
-        {/* Glow ring */}
-        <div
-          className="absolute inset-0 rounded-[14px] animate-glow pointer-events-none"
-          style={{
-            boxShadow:
-              "0 0 0 2px rgba(255,255,255,.14), 0 0 28px rgba(167,139,250,.5), 0 0 56px rgba(108,92,231,.2)",
-          }}
-        />
+        <div className="absolute inset-0 animate-glow pointer-events-none" style={{ borderRadius: 13 }} />
       </div>
+
+      {/* ── Divider ── */}
+      <div
+        className="my-3 flex-shrink-0"
+        style={{
+          width: 28,
+          height: 1,
+          background: "linear-gradient(90deg, transparent, rgba(255,255,255,.2), transparent)",
+        }}
+      />
 
       {/* ── Nav ── */}
       <nav className="flex-1 flex flex-col items-center gap-0.5 w-full px-2.5 overflow-y-auto z-10">
@@ -104,32 +129,37 @@ export default function Sidebar() {
             <Link key={item.href} href={item.href} className="w-full">
               <div
                 className={cn(
-                  "gz-nav-item w-full h-11 rounded-[13px] flex items-center justify-center cursor-pointer group",
+                  "gz-nav-item w-full h-[42px] flex items-center justify-center cursor-pointer group",
                   isActive ? "active" : ""
                 )}
                 style={{ animationDelay: `${i * 40}ms` }}
               >
-                {/* Active indicator bar */}
+                {/* Active left bar */}
                 {isActive && (
                   <span
-                    className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[20px] rounded-r-full"
                     style={{
+                      position: "absolute",
+                      left: 0,
+                      top: "50%",
+                      transform: "translateY(-50%)",
+                      width: 3,
+                      height: 20,
+                      borderRadius: "0 3px 3px 0",
                       background: "rgba(255,255,255,.95)",
-                      boxShadow: "0 0 10px rgba(255,255,255,.7), 0 0 20px rgba(255,255,255,.3)",
+                      boxShadow: "0 0 8px rgba(255,255,255,.6)",
                     }}
                   />
                 )}
 
                 <item.icon
-                  className="relative z-10 transition-all duration-200"
                   style={{
                     width: 17,
                     height: 17,
-                    strokeWidth: isActive ? 2.3 : 1.7,
-                    color: isActive ? "#ffffff" : "rgba(255,255,255,.45)",
-                    filter: isActive
-                      ? "drop-shadow(0 0 8px rgba(255,255,255,.55)) drop-shadow(0 0 16px rgba(255,255,255,.2))"
-                      : "none",
+                    strokeWidth: isActive ? 2.2 : 1.65,
+                    color: isActive ? "#ffffff" : "rgba(255,255,255,.5)",
+                    position: "relative",
+                    zIndex: 1,
+                    filter: isActive ? "drop-shadow(0 0 6px rgba(255,255,255,.5))" : "none",
                   }}
                 />
 
@@ -141,21 +171,36 @@ export default function Sidebar() {
       </nav>
 
       {/* ── Bottom ── */}
-      <div className="flex flex-col items-center gap-1.5 px-2.5 w-full flex-shrink-0 z-10">
+      <div className="flex flex-col items-center gap-1 w-full px-2.5 flex-shrink-0 z-10">
+        {/* Divider */}
+        <div
+          className="mb-1"
+          style={{
+            width: 28,
+            height: 1,
+            background: "linear-gradient(90deg, transparent, rgba(255,255,255,.16), transparent)",
+          }}
+        />
+
         {/* Settings */}
         <Link href="/settings" className="w-full">
           <div
             className={cn(
-              "gz-nav-item w-full h-10 rounded-[13px] flex items-center justify-center cursor-pointer group",
+              "gz-nav-item w-full h-10 flex items-center justify-center cursor-pointer group",
               location === "/settings" ? "active" : ""
             )}
           >
             {location === "/settings" && (
               <span
-                className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-[18px] rounded-r-full"
                 style={{
+                  position: "absolute",
+                  left: 0,
+                  top: "50%",
+                  transform: "translateY(-50%)",
+                  width: 3,
+                  height: 18,
+                  borderRadius: "0 3px 3px 0",
                   background: "rgba(255,255,255,.95)",
-                  boxShadow: "0 0 10px rgba(255,255,255,.7)",
                 }}
               />
             )}
@@ -163,47 +208,46 @@ export default function Sidebar() {
               style={{
                 width: 16,
                 height: 16,
-                strokeWidth: 1.7,
-                color:
-                  location === "/settings" ? "#ffffff" : "rgba(255,255,255,.38)",
+                strokeWidth: 1.65,
+                color: location === "/settings" ? "#ffffff" : "rgba(255,255,255,.4)",
+                position: "relative",
+                zIndex: 1,
               }}
             />
             <Tooltip label="Configurações" />
           </div>
         </Link>
 
-        {/* Separator */}
-        <div
-          className="w-9 h-px my-0.5"
-          style={{
-            background:
-              "linear-gradient(90deg, transparent, rgba(255,255,255,.18), transparent)",
-          }}
-        />
-
         {/* Avatar */}
-        <div className="relative cursor-pointer group">
+        <div className="mt-1 relative cursor-pointer group">
           <div
-            className="w-8 h-8 rounded-full overflow-hidden"
             style={{
-              border: "1.5px solid rgba(255,255,255,.32)",
-              boxShadow:
-                "0 2px 12px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.2)",
+              width: 32,
+              height: 32,
+              borderRadius: "50%",
+              overflow: "hidden",
+              border: "2px solid rgba(255,255,255,.3)",
+              boxShadow: "0 2px 10px rgba(0,0,0,.2)",
             }}
           >
             <img
               src="https://api.dicebear.com/9.x/avataaars/svg?seed=AdminGZ&backgroundColor=6C5CE7"
               alt="Admin"
-              className="w-full h-full object-cover bg-white"
+              style={{ width: "100%", height: "100%", objectFit: "cover", background: "white" }}
             />
           </div>
           {/* Online indicator */}
           <span
-            className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full"
             style={{
+              position: "absolute",
+              bottom: 0,
+              right: 0,
+              width: 9,
+              height: 9,
+              borderRadius: "50%",
               background: "#10b981",
-              border: "2px solid rgba(79,54,220,.9)",
-              boxShadow: "0 0 8px rgba(16,185,129,.55)",
+              border: "2px solid #5c4fdb",
+              boxShadow: "0 0 6px rgba(16,185,129,.5)",
             }}
           />
           <Tooltip label="Admin" />
