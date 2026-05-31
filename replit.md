@@ -1,5 +1,5 @@
 # GameZone Dashboard
-
+dxd
 Admin dashboard premium para plataforma de jogos multiplayer Dama e Ludo — partidas ao vivo, jogadores, apostas, saques, ranking, relatórios e anti-fraude.
 
 ## Run & Operate
